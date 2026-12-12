@@ -1,0 +1,961 @@
+municipio,grupo
+Abejorral,2
+Abrego,1
+Abriaquí,2
+Acacías,3
+Acandí,2
+Acevedo,3
+Achí,1
+Agrado,2
+Agua de Díos,2
+Aguachica,1
+Aguada,2
+Aguadas,1
+Aguazul,3
+Agustín Codazzi,1
+Aipe,2
+Alcalá,1
+Aldana,3
+Alejandría,2
+Algarrobo,1
+Algeciras,2
+Almaguer,2
+Almeida,3
+Alpujarra,2
+Altamira,3
+Alto Baudó,1
+Altos del Rosario,1
+Alvarado,2
+Amagá,1
+Amalfi,2
+Ambalema,2
+Anapoima,2
+Ancuyá,2
+Andalucía,2
+Andes,1
+Angelópolis,1
+Angostura,2
+Anolaima,2
+Anorí,2
+Anserma,1
+Ansermanuevo,1
+Anzoátegui,1
+Anzá,1
+Apartadó,1
+Apía,2
+Aquitania,3
+Aracataca,1
+Aranzazú,1
+Aratoca,1
+Arauca,3
+Arauquita,3
+Arbeláez,3
+Arboleda,2
+Arboledas,2
+Arboletes,1
+Arcabuco,3
+Arenal,1
+Ariguaní,1
+Arjona,1
+Armero,2
+Arroyohondo,1
+Astrea,1
+Ataco,2
+Atrato,1
+Ayapel,1
+Bagadó,1
+Bahía Solano,1
+Bajo Baudó,1
+Baranoa,1
+Baraya,2
+Barbacoas,1
+Barichara,1
+Barranca de Upía,3
+Barrancabermeja,1
+Barrancas,2
+Barranco Minas,3
+Barranco de Loba,1
+Barranquilla,2
+Becerríl,1
+Belalcázar,1
+Bello,2
+Belmira,2
+Beltrán,2
+Belén de Bajirá,1
+Belén de Umbría,1
+Belén de los Andaquies,3
+Berbeo,3
+Betania,1
+Beteitiva,3
+Bituima,2
+Boavita,2
+Bochalema,2
+Bogotá D.C.,3
+Bojacá,2
+Bojayá,1
+Bosconia,1
+Boyacá,3
+Bucaramanga,1
+Bucarasica,2
+Buenaventura,1
+Buenos Aires,2
+Buesaco,3
+Bugalagrande,2
+Buriticá,1
+Busbanza,3
+Cabuyaro,3
+Cacahual,3
+Cachipay,2
+Caicedo,2
+Caicedonia,1
+Caimito,1
+Cajamarca,2
+Cajibío,2
+Cajicá,3
+Calarcá,1
+Caldonó,2
+California,2
+Calima,2
+Caloto,1
+Campamento,2
+Campo de la Cruz,1
+Campoalegre,2
+Campohermoso,3
+Canalete,1
+Cantagallo,1
+Caparrapí,2
+Capitanejo,1
+Caracolí,1
+Caramanta,1
+Carcasí,1
+Carepa,1
+Carmen de Apicalá,2
+Carmen de Carupa,3
+Carolina del Principe,2
+Cartagena de Indias,1
+Cartagena del Chairá,3
+Cartago,1
+Carurú,3
+Casabianca,2
+Castilla la Nueva,3
+Caucasia,1
+Cañasgordas,1
+Cepitá,1
+Cereté,1
+Cerinza,2
+Cerrito,3
+Cerro de San Antonio,1
+Chachagüí,2
+Chaguaní,2
+Chalán,1
+Chaparral,2
+Charalá,1
+Charta,2
+Chigorodó,1
+Chimichagua,1
+Chinavita,3
+Chinchiná,1
+Chinácota,2
+Chinú,1
+Chipaque,3
+Chipatá,2
+Chiquinquirá,2
+Chiriguaná,1
+Chiscas,2
+Chita,2
+Chitagá,2
+Chitaraque,1
+Chivatá,3
+Chivolo,1
+Chivor,3
+Choachí,3
+Chocontá,3
+Chámeza,3
+Chía,3
+Chíquiza,3
+Cicuco,1
+Cimitarra,1
+Circasia,1
+Cisneros,1
+Ciudad Bolívar,1
+Ciénaga de Oro,1
+Clemencia,1
+Cocorná,2
+Coello,2
+Cogua,3
+Colombia,3
+Colosó,1
+Condotó,1
+Confines,1
+Consacá,2
+Contadero,3
+Contratación,2
+Convención,2
+Copacabana,2
+Coper,2
+Corinto,2
+Coromoro,2
+Corozal,1
+Corrales,3
+Cota,3
+Cotorra,1
+Covarachía,1
+Coveñas,1
+Coyaima,2
+Cravo Norte,3
+Cuaspud,3
+Cubará,3
+Cucaita,3
+Cucunubá,3
+Cucutilla,2
+Cumaral,3
+Cumaribo,3
+Cumbal,2
+Cumbitara,2
+Cunday,2
+Curillo,3
+Curití,1
+Curumaní,1
+Cuítiva,3
+Cáceres,1
+Cáchira,1
+Cácota,3
+Cáqueza,3
+Cértegui,1
+Cómbita,3
+Dabeiba,2
+Dagua,2
+Dibulla,2
+Distracción,2
+Dolores,2
+Don Matías,2
+Dosquebradas,1
+Duitama,2
+Durania,2
+Ebéjico,1
+El Bagre,1
+El Banco,1
+El Cairo,2
+El Calvario,3
+El Cantón del San Pablo,1
+El Carmen de Atrato,1
+El Carmen de Bolívar,1
+El Carmen de Chucurí,1
+El Carmen de Viboral,2
+El Carmen del Darién,1
+El Carmen,2
+El Castillo,3
+El Cerrito,1
+El Charco,1
+El Cocuy,2
+El Colegio,2
+El Copey,1
+El Doncello,3
+El Dorado,3
+El Dovio,2
+El Encanto,3
+El Espino,2
+El Guacamayo,2
+El Guamo,1
+El Litoral del San Juan,1
+El Molino,1
+El Paso,1
+El Paujíl,3
+El Peñol,2
+El Piñón,1
+El Playón,1
+El Retorno,3
+El Retén,1
+El Roble,1
+El Rosal,2
+El Rosario,2
+El Sopetrán,1
+El Tablón de Gomez,3
+El Tarra,2
+El Zulía,2
+El Águila,2
+Elías,3
+Encino,2
+Enciso,1
+Entrerríos,2
+Envigado,2
+Espinal,2
+Facatativá,2
+Falán,2
+Filadelfia,1
+Filandia,1
+Firavitoba,3
+Flandes,2
+Floresta,3
+Florida,2
+Floridablanca,1
+Florián,1
+Fonseca,2
+Fortul,3
+Fosca,3
+Francisco Pizarro,1
+Fredonia,1
+Fresno,2
+Frontino,2
+Fuente de Oro,3
+Fundación,1
+Funes,3
+Funza,2
+Fusagasugá,2
+Fómeque,3
+Fúquene,3
+Gachalá,3
+Gachancipá,3
+Gachantivá,1
+Gachetá,3
+Galapa,1
+Galeras,1
+Galán,2
+Gama,3
+Gamarra,1
+Garagoa,3
+Garzón,2
+Gigante,2
+Ginebra,1
+Giraldo,2
+Girardot,2
+Girardota,2
+Girón,1
+González,2
+Gramalote,2
+Guaca,1
+Guacamayas,2
+Guacarí,2
+Guachetá,3
+Guachucal,3
+Guadalajara de Buga,2
+Guaduas,2
+Guaitarilla,2
+Gualmatán,3
+Guamo,2
+Guapotá,2
+Guapí,1
+Guarandá,1
+Guarné,2
+Guasca,3
+Guatapé,2
+Guataquí,2
+Guatavita,3
+Guateque,3
+Guavatá,2
+Guayabal de Síquima,2
+Guayabetal,3
+Guayatá,3
+Gutiérrez,3
+Guática,1
+Gámbita,2
+Gámeza,3
+Génova,2
+Gómez Plata,1
+Güepsa,2
+Güicán,2
+Hacarí,2
+Hatillo de Loba,1
+Hato Corozal,3
+Hato,2
+Hatonuevo,2
+Heliconia,1
+Herrán,2
+Herveo,2
+Hispania,1
+Hobo,2
+Honda,2
+Ibagué,2
+Icononzo,3
+Iles,3
+Imués,2
+Inzá,3
+Ipiales,3
+Iquira,3
+Isnos,3
+Istmina,1
+Itagüí,1
+Ituango,2
+Izá,3
+Jambaló,3
+Jamundí,2
+Jardín,1
+Jenesano,3
+Jerusalén,2
+Jesús María,2
+Jordán,1
+Juan de Acosta,1
+Junín,3
+Juradó,1
+La Apartada,1
+La Argentina,3
+La Belleza,1
+La Calera,3
+La Capilla,3
+La Ceja,2
+La Celia,2
+La Chorrera,3
+La Cruz,3
+La Cumbre,2
+La Dorada,2
+La Esperanza,1
+La Estrella,1
+La Florida,2
+La Gloria,1
+La Guadalupe,3
+La Jagua de Ibirico,1
+La Jagua del Pilar,1
+La Llanada,1
+La Macarena,3
+La Merced,1
+La Mesa,2
+La Montañita,3
+La Palma,2
+La Pedrera,3
+La Peña,2
+La Pintada,1
+La Plata,3
+La Playa de Belén,2
+La Primavera,3
+La Salina,2
+La Sierra,2
+La Tebaida,1
+La Tola,1
+La Unión de Sucre,1
+La Uribe,3
+La Uvita,2
+La Virginia,1
+Labateca,3
+Labranzagrande,3
+Landázuri,1
+Lebríja,1
+Leiva,2
+Lejanías,3
+Lenguazaque,3
+Leticia,3
+Liborina,1
+Linares,2
+Lloró,1
+Los Andes,2
+Los Córdobas,1
+Los Palmitos,1
+Los Patios,2
+Los Santos,1
+Lourdes,2
+Luruaco,1
+Lérida,2
+Líbano,2
+López de Micay,1
+Macanal,3
+Macaravita,1
+Maceo,1
+Machetá,3
+Madrid,2
+Magangué,1
+Magüí,1
+Mahates,1
+Maicao,2
+Majagual,1
+Malambo,1
+Mallama,2
+Manatí,1
+Manizales,1
+Manta,3
+Manzanares,2
+Maní,3
+Mapiripana,3
+Mapiripán,3
+Margarita,1
+Marinilla,2
+Maripí,1
+Marmato,1
+Marquetalia,2
+Marsella,1
+Marulanda,2
+María la Baja,1
+Matanza,1
+Medellín,2
+Medina,3
+Medio Atrato,1
+Medio Baudó,1
+Medio San Juan,1
+Melgar,2
+Mercaderes,2
+Mesetas,3
+Milán,3
+Miranda,2
+Mirití-Paraná,3
+Mistrató,1
+Mitú,3
+Mogotes,1
+Molagavita,1
+Momil,1
+Mompós,1
+Mongua,3
+Monguí,3
+Moniquirá,2
+Montebello,1
+Montecristo,1
+Montelíbano,1
+Montenegro,1
+Monterrey,3
+Montería,1
+Morelia,3
+Morichal Nuevo,3
+Morroa,1
+Motavita,3
+Moñitos,1
+Murillo,2
+Murindó,1
+Mutatá,1
+Mutiscua,3
+Muzo,2
+Málaga,1
+Natagaima,2
+Nechí,1
+Necoclí,1
+Neira,1
+Neiva,2
+Nemocón,3
+Nilo,2
+Nimaima,2
+Nobsa,3
+Nocaima,2
+Norcasia,2
+Nueva Granada,1
+Nuevo Colón,3
+Nunchía,3
+Nuquí,1
+Nátaga,2
+Nóvita,1
+Obando,2
+Ocamonte,1
+Ocaña,1
+Oiba,3
+Oicatá,3
+Olaya Herrera,1
+Olaya,1
+Onzaga,2
+Oporapa,3
+Orito,3
+Orocué,3
+Ortega,2
+Ospina,3
+Otanche,1
+Ovejas,1
+Pachavita,3
+Pacho,2
+Pacoa,3
+Padilla,1
+Paicol,2
+Pailitas,1
+Paime,2
+Paipa,2
+Pajarito,3
+Palermo,2
+Palmar de Varela,1
+Palmar,2
+Palmas del Socorro,2
+Palmira,1
+Palo Cabildo,2
+Pamplona,2
+Pamplonita,2
+Pana Pana,3
+Pandi,3
+Panqueba,2
+Papunahua,3
+Paratebueno,3
+Pasca,2
+Patía,2
+Pauna,1
+Paya,3
+Paz de Ariporo,3
+Paz de Río,3
+Pedraza,1
+Pelaya,1
+Pensilvania,2
+Pequé,2
+Pereira,1
+Pesca,3
+Peñol,2
+Piamonte,3
+Piedecuesta,1
+Piedras,2
+Piendamó,2
+Pijao,2
+Pijiño del Carmen,1
+Pinchote,1
+Pinillos,1
+Piojó,1
+Pisba,3
+Pital,2
+Pitalito,3
+Pivijay,1
+Planadas,2
+Planeta Rica,1
+Plato,1
+Policarpa,2
+Polonuevo,1
+Ponedera,1
+Popayán,2
+Pore,3
+Potosí,3
+Pradera,1
+Prado,2
+Pueblo Bello,1
+Pueblo Nuevo,1
+Pueblo Rico,1
+Pueblo Viejo,1
+Pueblorrico,1
+Puente Nacional,2
+Puerres,3
+Puerto Alegria,3
+Puerto Arica,3
+Puerto Asís,3
+Puerto Berrío,1
+Puerto Boyacá,1
+Puerto Caicedo,3
+Puerto Carreño,3
+Puerto Concordia,3
+Puerto Escondido,1
+Puerto Gaitán,3
+Puerto Guzmán,3
+Puerto Inírida,3
+Puerto Leguízamo,3
+Puerto Libertador,1
+Puerto Lleras,3
+Puerto López,3
+Puerto Nare,1
+Puerto Nariño,3
+Puerto Parra,1
+Puerto Rondón,3
+Puerto Salgar,2
+Puerto Tejada,1
+Puerto Triunfo,1
+Puerto Wilches,1
+Pulí,2
+Pupiales,3
+Puracé,3
+Purificación,2
+Purísima,1
+Pácora,1
+Páramo,1
+Quebradanegra,2
+Quetame,3
+Quibdó,1
+Quimbaya,1
+Quinchía,1
+Quipile,2
+Quípama,2
+Rafael Reyes,2
+Ragonvalía,2
+Ramiriquí,3
+Recetor,3
+Regidor,1
+Remedios,1
+Remolino,1
+Repelón,1
+Retiro,2
+Rioblanco,3
+Riofrío,2
+Riohacha,2
+Risaralda,1
+Rivera,2
+Roberto Payán,1
+Roldanillo,2
+Roncesvalles,3
+Rondón,3
+Rosas,2
+Rovira,2
+Ráquira,3
+Río Iro,1
+Río Quito,1
+Río Viejo,1
+Río de Oro,1
+Sabana de Torres,1
+Sabanagrande,1
+Sabanas de San Angel,1
+Sabaneta,1
+Saboyá,2
+Saladoblanco,3
+Salazar de las Palmas,2
+Saldaña,2
+Salento,2
+Salgar,1
+Samacá,3
+Samaniego,2
+Samaná,2
+Sampués,1
+San Agustín,3
+San Alberto,1
+San Andrés de Sotavento,1
+San Antero,1
+San Antonio de Palmito,1
+San Antonio del Tequendama,2
+San Antonio,1
+San Benito Abad,1
+San Benito,2
+San Bernardino de Sahagún,1
+San Bernardo del Viento,1
+San Calixto,2
+San Carlos de Guaroa,3
+San Cristobal,1
+San Diego,1
+San Eduardo,3
+San Estanislao de Kostka,1
+San Felipe,3
+San Fernando,1
+San Gil,1
+San Jacinto del Cauca,1
+San Jacinto,1
+San Jerónimo,1
+San Joaquín,1
+San José de Cúcuta,2
+San José de Miranda,1
+San José de Pare,1
+San José de la Montaña,2
+San José del Fragua,3
+San José del Guaviare,3
+San José del Palmar,1
+San José,1
+San Juan Nepomuceno,1
+San Juan de Arama,3
+San Juan de Betulia,1
+San Juan de Pasto,3
+San Juan de Río Seco,2
+San Juan de Urabá,1
+San Juan del Cesar,1
+San Juanito,3
+San Lorenzo,2
+San Luis de Cubarral,3
+San Luis de Gaceno,3
+San Luis de Palenque,3
+San Marcos,1
+San Martín de Loba,1
+San Mateo,2
+San Miguel de Mocoa,3
+San Miguel de Sema,3
+San Onofre,1
+San Pablo de Borbur,1
+San Pedro de Cartago,2
+San Pedro de Urabá,1
+San Pedro de los Milagros,2
+San Pelayo,1
+San Rafael,2
+San Roque,2
+San Sebastian de Mariquita,2
+San Sebastián de Buenavista,1
+San Sebastián,3
+San Vicente de Chucurí,1
+San Vicente del Caguán,3
+San Vicente,2
+San Zenón,1
+Sandoná,2
+Santa Ana,1
+Santa Bárbara de Pinto,1
+Santa Catalina,1
+Santa Cruz de Lorica,1
+Santa Cruz,2
+Santa Helena del Opón,2
+Santa Isabel,1
+Santa Lucía,1
+Santa Marta,2
+Santa Rosa de Cabal,2
+Santa Rosa de Osos,2
+Santa Rosa de Viterbo,3
+Santa Rosa del Sur,1
+Santa Rosalía,3
+Santa Sofía,2
+Santafé de Antioquia,2
+Santana,2
+Santander de Quilichao,2
+Santiago de Cali,2
+Santo Domingo de Silos,3
+Santo Domingo,1
+Santo Tomás,1
+Sapuyes,3
+Saravena,3
+Sardinata,2
+Sasaima,2
+Sativanorte,2
+Sativasur,2
+Segovia,1
+Sesquilé,3
+Sevilla,2
+Siachoque,3
+Sibaté,2
+Sibundoy,3
+Silvania,2
+Silvia,2
+Simacota,1
+Simijaca,2
+Simití,1
+Sincelejo,1
+Sincé,1
+Sipí,1
+Sitionuevo,1
+Soacha,3
+Soatá,2
+Socha,3
+Socorro,1
+Socotá,3
+Sogamoso,3
+Solano,3
+Soledad,1
+Solita,3
+Somondoco,3
+Sonsón,2
+Soplaviento,1
+Sopó,3
+Sora,3
+Soracá,3
+Sotaquirá,2
+Sotará,3
+Suaita,2
+Suan,1
+Suazá,3
+Subachoque,2
+Suesca,3
+Supatá,2
+Supía,1
+Suratá,2
+Susa,3
+Susacón,2
+Sutamarchán,3
+Sutatausa,3
+Sutatenza,3
+Sácama,2
+Sáchica,3
+Tabio,3
+Tadó,1
+Talaigua Nuevo,1
+Tamalameque,1
+Tame,3
+Taminango,2
+Tangua,2
+Taraira,3
+Tarapacá,3
+Tarazá,1
+Tarquí,3
+Tarso,1
+Tasco,3
+Tauramena,3
+Tausa,3
+Tello,2
+Tena,2
+Tenerife,1
+Tenjo,3
+Tenza,3
+Teorama,2
+Teruel,2
+Tesalia,2
+Tibacuy,2
+Tibaná,3
+Tibasosa,3
+Tibirita,3
+Tibú,2
+Tierralta,1
+Timaná,3
+Timbiquí,1
+Timbío,2
+Tinjacá,3
+Tipacoque,2
+Tiquisio,1
+Titiribí,1
+Toca,3
+Tocancipá,3
+Tocaíma,2
+Toguí,2
+Toluviejo,1
+Tolú,1
+Tona,1
+Topagá,3
+Topaipí,2
+Toribío,2
+Toro,2
+Tota,3
+Totoró,2
+Trinidad,3
+Trujillo,2
+Tubará,1
+Tuluá,2
+Tumaco,1
+Tunja,3
+Tunungua,2
+Turbaco,1
+Turbaná,1
+Turbo,1
+Turmequé,3
+Tuta,3
+Tutazá,3
+Támara,3
+Támesis,1
+Túquerres,3
+Ubalá,3
+Ubaqué,3
+Ulloa,1
+Umbita,3
+Une,3
+Unguía,1
+Unión Panamericana,1
+Uramita,1
+Uribía,2
+Urrao,2
+Urumita,1
+Usiacurí,1
+Valdivia,1
+Valencia,1
+Valle de San José,1
+Valle de San Juan,2
+Valle del Guamuéz,3
+Valledupar,1
+Vegachí,2
+Venadillo,2
+Ventaquemada,3
+Vergara,2
+Versalles,2
+Vetas,1
+Vianí,2
+Victoria,2
+Vigía del Fuerte,1
+Vijes,2
+Villa Caro,2
+Villa Rica,2
+Villa de Leyva,1
+Villa de San Diego de Ubaté,3
+Villa del Rosario,2
+Villagarzón,3
+Villagómez,2
+Villahermosa,2
+Villamaría,2
+Villapinzón,3
+Villarrica,3
+Villavicencio,3
+Villavieja,2
+Villeta,2
+Viotá,2
+Viracachá,3
+Vista Hermosa,3
+Viterbo,2
+Vélez,2
+Yacopí,2
+Yacuanquér,2
+Yaguará,2
+Yalí,2
+Yarumal,2
+Yavaraté,3
+Yolombó,2
+Yondó,1
+Yopal,3
+Yotoco,2
+Yumbo,2
+Zambrano,1
+Zapatoca,2
+Zapayán,1
+Zaragoza,1
+Zarzal,2
+Zetaquirá,3
+Zipacón,2
+Zipaquirá,3
+Zona Bananera,1
+Útica,2

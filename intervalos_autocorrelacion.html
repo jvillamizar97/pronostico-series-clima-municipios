@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>¿Por qué la autocorrelación hace optimistas los intervalos?</title>
+<script src="https://cdn.plot.ly/plotly-2.35.2.min.js"></script>
+<style>
+  body { font-family: system-ui, sans-serif; max-width: 1050px; margin: 24px auto; padding: 0 16px; color: #1f2933; line-height: 1.5; }
+  h1 { font-size: 1.5rem; margin-bottom: 4px; }
+  h2 { font-size: 1.15rem; margin-top: 32px; border-bottom: 2px solid #e4e7eb; padding-bottom: 4px; }
+  .sub { color: #52606d; margin-top: 0; }
+  .control { background: #f5f7fa; border: 1px solid #e4e7eb; border-radius: 8px; padding: 14px 18px; position: sticky; top: 0; z-index: 5; }
+  .control input { width: 320px; vertical-align: middle; }
+  .formula { font-family: ui-monospace, monospace; background: #fffbea; border-left: 4px solid #f0b429; padding: 12px 16px; white-space: pre; overflow-x: auto; }
+  .cards { display: flex; gap: 14px; flex-wrap: wrap; margin: 14px 0; }
+  .card { flex: 1; min-width: 200px; border: 1px solid #e4e7eb; border-radius: 8px; padding: 12px 14px; }
+  .card .v { font-size: 1.6rem; font-weight: 700; }
+  .ok { color: #2f855a; } .bad { color: #c53030; }
+  table { border-collapse: collapse; margin-top: 8px; }
+  th, td { border: 1px solid #e4e7eb; padding: 6px 12px; text-align: center; }
+  th { background: #f5f7fa; }
+  tr.sel td { background: #fff5f5; font-weight: 600; }
+  .nota { color: #52606d; font-size: 0.92rem; }
+</style>
+</head>
+<body>
+<h1>¿Por qué la autocorrelación vuelve <span class="bad">optimistas</span> los intervalos?</h1>
+<p class="sub">Simulación: errores semanales con varianza 1, pronóstico a 4 semanas (como en el parcial). El modelo calcula su intervalo suponiendo errores independientes.</p>
+
+<div class="control">
+  <b>Autocorrelación de los errores (ρ):</b>
+  <input type="range" id="rho" min="0" max="0.9" step="0.05" value="0.5">
+  <b id="rhoTxt">0.50</b>
+  <span class="nota">&nbsp;&nbsp;ρ = 0 → independientes · ρ alto → rachas largas</span>
+</div>
+
+<h2>1. Cómo se ven los errores: independientes vs en rachas</h2>
+<p>Las dos series usan los mismos choques al azar. Con ρ alto, si un error es positivo, el siguiente tiende a serlo también: aparecen <b>rachas</b>.</p>
+<div id="g1" style="height:320px"></div>
+
+<h2>2. La fórmula que lo explica</h2>
+<div class="formula">Var(e1 + e2) = Var(e1) + Var(e2) + 2·Cov(e1, e2)
+                                        └──────┬──────┘
+                 el modelo supone que esto vale 0 (errores independientes)
+
+Para el error acumulado en 4 semanas, con varianza 1 y autocorrelación ρ:
+
+  lo que el modelo cree:   Var = 4
+  lo que de verdad pasa:   Var = 4 + 2·(3ρ + 2ρ² + ρ³)  = <b id="varReal"></b>
+
+  intervalo del modelo:    ± 1.96 · √4                  = ± 3.92
+  intervalo que debería:   ± 1.96 · √<span id="varReal2"></span>  = <b id="anchoReal"></b></div>
+<p>Con ρ &gt; 0 la covarianza es positiva: los errores <b>no se compensan, se suman</b>. La incertidumbre real crece, pero el modelo no la ve, porque borró ese término.</p>
+
+<div class="cards">
+  <div class="card">Cobertura <b>prometida</b><div class="v">95 %</div></div>
+  <div class="card">Cobertura <b>real</b> (teórica)<div class="v" id="cobTeo"></div></div>
+  <div class="card">Cobertura real (simulada, 20 000 casos)<div class="v" id="cobSim"></div></div>
+  <div class="card">El intervalo debería ser<div class="v" id="masAncho"></div></div>
+</div>
+
+<h2>3. Simulación: error acumulado en 4 semanas</h2>
+<p>Cada barra cuenta cuántas veces el error acumulado cayó en ese valor. Las líneas <b style="color:#c53030">rojas</b> son el intervalo del modelo; las <b style="color:#2f855a">verdes</b>, el intervalo correcto. Lo que cae fuera de las rojas son los fallos del intervalo.</p>
+<div id="g2" style="height:360px"></div>
+
+<h2>4. Resumen por nivel de autocorrelación</h2>
+<table id="tabla"><thead><tr><th>ρ</th><th>Varianza real (modelo: 4)</th><th>Intervalo correcto</th><th>Cobertura real del intervalo "95 %"</th><th>Lectura</th></tr></thead><tbody></tbody></table>
+
+<h2>Para la sustentación</h2>
+<p>“Con autocorrelación positiva los errores vienen en rachas y se acumulan en lugar de compensarse: la covarianza entre semanas suma varianza. El modelo calcula su intervalo suponiendo independencia, es decir, con covarianza cero. Por eso su intervalo es más angosto que la incertidumbre real y cubre menos de lo prometido: es <b>optimista</b>.”</p>
+<p class="nota">Nota: el efecto aparece cuando los errores se <b>acumulan</b> (pronósticos a varios pasos, como h = 4) y en los errores estándar de los coeficientes de una regresión. Con ρ negativo pasaría lo contrario (los errores se compensan y el intervalo quedaría conservador), pero en series como la temperatura lo habitual es ρ positivo.</p>
+
+<script>
+function rng(seed){ return function(){ seed|=0; seed=seed+0x6D2B79F5|0; let t=Math.imul(seed^seed>>>15,1|seed); t=t+Math.imul(t^t>>>7,61|t)^t; return ((t^t>>>14)>>>0)/4294967296; }; }
+function normales(n, seed){ const r=rng(seed), z=[]; while(z.length<n){ const u=r()||1e-12, v=r(); const m=Math.sqrt(-2*Math.log(u)); z.push(m*Math.cos(2*Math.PI*v), m*Math.sin(2*Math.PI*v)); } return z.slice(0,n); }
+function Phi(x){ const t=1/(1+0.3275911*Math.abs(x)/Math.SQRT2); const y=1-((((1.061405429*t-1.453152027)*t+1.421413741)*t-0.284496736)*t+0.254829592)*t*Math.exp(-x*x/2); return 0.5*(1+(x>=0?y:-y)); }
+const varReal = p => 4 + 2*(3*p + 2*p*p + p*p*p);
+const cobertura = p => 2*Phi(3.92/Math.sqrt(varReal(p)))-1;
+const pct = x => (100*x).toFixed(1).replace(".",",")+" %";
+
+const Z1 = normales(80, 7);          // choques para la serie del gráfico 1
+const N = 20000, Z2 = normales(N*24, 11);  // 20 000 bloques: 20 de calentamiento + 4 de pronóstico
+
+function ar1(z, p){ const e=[z[0]]; for(let t=1;t<z.length;t++) e.push(p*e[t-1]+Math.sqrt(1-p*p)*z[t]); return e; }
+
+function actualizar(){
+  const p = +document.getElementById("rho").value;
+  document.getElementById("rhoTxt").textContent = p.toFixed(2);
+  const V = varReal(p), anchoR = 1.96*Math.sqrt(V);
+  document.getElementById("varReal").textContent = V.toFixed(2);
+  document.getElementById("varReal2").textContent = V.toFixed(2);
+  document.getElementById("anchoReal").textContent = "± " + anchoR.toFixed(2);
+  const ct = cobertura(p);
+  const ec = document.getElementById("cobTeo"); ec.textContent = pct(ct); ec.className = "v " + (ct < 0.94 ? "bad" : "ok");
+  document.getElementById("masAncho").textContent = "+" + Math.round(100*(Math.sqrt(V/4)-1)) + " % más ancho";
+
+  // gráfico 1
+  const x = [...Array(80).keys()];
+  Plotly.react("g1", [
+    {x, y: ar1(Z1, 0), name: "independientes (ρ = 0)", line: {color: "#9aa5b1"}},
+    {x, y: ar1(Z1, p), name: `en rachas (ρ = ${p.toFixed(2)})`, line: {color: "#c53030", width: 2.5}}
+  ], {margin: {t: 10, r: 10}, xaxis: {title: "semana"}, yaxis: {title: "error (°C)", zeroline: true}, legend: {orientation: "h", y: 1.12}});
+
+  // simulación
+  const S = [];
+  let fuera = 0;
+  for(let b=0;b<N;b++){
+    const e = ar1(Z2.slice(b*24, b*24+24), p);
+    const s = e[20]+e[21]+e[22]+e[23];
+    S.push(s); if (Math.abs(s) > 3.92) fuera++;
+  }
+  const cs = 1 - fuera/N;
+  const es = document.getElementById("cobSim"); es.textContent = pct(cs); es.className = "v " + (cs < 0.94 ? "bad" : "ok");
+  const lin = (x0, color, dash) => ({type: "line", x0, x1: x0, yref: "paper", y0: 0, y1: 1, line: {color, width: 3, dash}});
+  Plotly.react("g2", [{x: S, type: "histogram", nbinsx: 70, marker: {color: "#7b93db"}, name: "error acumulado"}],
+    {margin: {t: 10, r: 10}, xaxis: {title: "error acumulado en 4 semanas", range: [-12, 12]}, yaxis: {title: "frecuencia"}, bargap: 0.02,
+     shapes: [lin(-3.92, "#c53030", "solid"), lin(3.92, "#c53030", "solid"), lin(-anchoR, "#2f855a", "dash"), lin(anchoR, "#2f855a", "dash")]});
+
+  // tabla
+  const filas = [0, 0.3, 0.5, 0.7, 0.9].map(r => {
+    const c = cobertura(r), lect = r === 0 ? "bien calibrado" : c > 0.9 ? "algo optimista" : c > 0.8 ? "optimista" : "muy optimista";
+    return `<tr class="${Math.abs(r-p)<1e-9?'sel':''}"><td>${r.toFixed(1)}</td><td>${varReal(r).toFixed(2)}</td><td>± ${(1.96*Math.sqrt(varReal(r))).toFixed(2)}</td><td>${pct(c)}</td><td>${lect}</td></tr>`;
+  });
+  document.querySelector("#tabla tbody").innerHTML = filas.join("");
+}
+document.getElementById("rho").addEventListener("input", actualizar);
+actualizar();
+</script>
+</body>
+</html>

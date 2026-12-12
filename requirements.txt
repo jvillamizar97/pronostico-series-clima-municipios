@@ -1,0 +1,33 @@
+# Parcial Final: pronóstico semanal de tmax (Andalucía) y experimento con los 960 municipios
+# Probado con Python 3.12.3. Instalación: pip install -r requirements.txt
+
+# Datos y cálculo
+numpy==2.5.4
+pandas==2.3.3
+scipy==1.18.1
+pyarrow==26.0.1          # caché en parquet (resultados_exploracion/)
+joblib==1.6.0
+
+# Modelos estadísticos y de pronóstico
+statsmodels==0.15.0      # ETS, OLS, ADF/KPSS, STL, Ljung-Box, VAR
+statsforecast==2.0.1     # ARIMA, AutoARIMA, AutoTheta
+coreforecast==0.0.20     # λ de Guerrero (Box-Cox)
+prophet==1.5.0
+optuna==5.0.0            # búsqueda bayesiana de hiperparámetros
+
+# Machine learning y clustering (bono y experimento)
+scikit-learn==1.9.1
+lightgbm==4.7.0
+mlforecast==1.0.2
+tslearn==0.10.0          # clustering DTW
+
+# Gráficos y notebooks
+plotly==7.1.0
+matplotlib==3.11.2
+nbformat==5.11.1
+ipykernel==7.4.0
+nbconvert==7.17.2
+
+# Opcional, solo para redes_gpu.py (N-HiTS y N-BEATS; se corrió aparte, con GPU):
+# neuralforecast
+# torch
