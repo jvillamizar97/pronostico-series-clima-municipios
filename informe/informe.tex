@@ -1,0 +1,517 @@
+\documentclass[10pt,letterpaper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[utf8]{inputenc}
+\usepackage[spanish,es-tabla,es-nodecimaldot]{babel}
+\usepackage[margin=2.0cm]{geometry}
+\usepackage{microtype}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage[font=small]{caption}
+\usepackage{float}
+\usepackage[section]{placeins}
+\usepackage{textcomp}
+\usepackage{array}
+\usepackage{tabularx}
+\usepackage{enumitem}
+\usepackage{needspace}
+\usepackage[hidelinks]{hyperref}
+
+\graphicspath{{figuras/}}
+\newcommand{\grados}{\,\textdegree C}
+\newcolumntype{L}{>{\raggedright\arraybackslash}X}
+\renewcommand{\arraystretch}{1.13}
+\setlist{nosep, topsep=3pt}
+\setlength{\textfloatsep}{9pt plus 2pt minus 2pt}
+\setlength{\intextsep}{9pt plus 2pt minus 2pt}
+\setlength{\floatsep}{8pt plus 2pt minus 2pt}
+\setcounter{topnumber}{3}
+\setcounter{bottomnumber}{3}
+\renewcommand{\topfraction}{0.88}
+\renewcommand{\bottomfraction}{0.85}
+\renewcommand{\textfraction}{0.10}
+\renewcommand{\floatpagefraction}{0.75}
+
+\title{\vspace{-0.8cm}Parcial Final\\[2pt]\large Pronóstico semanal de la temperatura máxima en Andalucía (Valle del Cauca)}
+\author{Juan Camilo Villamizar Aristizabal\\\small Aprendizaje Automático III -- Series de tiempo}
+\date{}
+
+\begin{document}
+\maketitle
+\vspace{-0.4cm}
+
+\section{Introducción y datos}
+
+El objetivo de este estudio es modelar la dinámica semanal de la temperatura máxima de Andalucía (Valle del Cauca) y
+generar pronósticos para las próximas 4 semanas, comparando métodos estadísticos univariados (líneas base, promedios
+móviles, suavización exponencial, regresión lineal, ARIMA y Prophet) bajo un mismo protocolo de evaluación. Además,
+se agrupan las series de 960 municipios del país mediante DTW para caracterizar los regímenes de ciclo anual y ubicar
+a Andalucía, y un experimento complementario evalúa si esos grupos permiten reemplazar
+cientos de modelos individuales por pocos modelos por grupo climático (sección~\ref{sec:bono}).
+
+Los datos provienen de AgERA5 (reanálisis ERA5 corregido en superficie) y contienen tres variables semanales del 3 de
+enero de 2010 al 12 de abril de 2026: temperatura máxima (\texttt{tmax}), temperatura mínima (\texttt{tmin}) y humedad
+relativa (\texttt{hrelativa}).
+
+\textbf{Auditoría.} Las 850 semanas están completas: no hay fechas duplicadas, semanas faltantes ni valores nulos, y se
+cumplen las restricciones físicas ($\texttt{tmin} \le \texttt{tmax}$, humedad entre 0 y 100\,\%). La regla del rango
+intercuartílico marca 4 atípicos, todos en \texttt{tmax}; son físicamente coherentes (las semanas frías registran
+humedad alta y las cálidas, humedad baja) y corresponden a señal climática real, por lo que se conservan.
+
+\textbf{Variable modelada.} Se pronostica \texttt{tmax} por dos razones: es la temperatura con mayor variabilidad en
+Andalucía (desviación de 0.90\grados{} frente a 0.30\grados{} de \texttt{tmin}) y la más ligada al estrés térmico de
+cultivos y personas.
+
+\section{Análisis exploratorio: pistas para modelar}
+
+La descomposición STL (figura~\ref{fig:stl}) y las pruebas de estructura (tabla~\ref{tab:eda}) indican qué deben
+capturar los modelos.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.76\textwidth]{stl}
+\caption{Descomposición STL de la temperatura máxima semanal de Andalucía (2010--2026, periodo 52).}
+\label{fig:stl}
+\end{figure}
+
+\noindent La serie se resume en dos ingredientes:\nopagebreak
+\begin{itemize}
+\item un \textbf{ciclo anual} claro y aditivo ($F_S = 0.69$): más fresco en noviembre--enero y más cálido en
+julio--septiembre, con una amplitud que no crece con el nivel;
+\item una \textbf{memoria de corto plazo} fuerte que dura varias semanas ($\text{ACF}_1 = 0.73$): una semana cálida
+tiende a seguirse de otras.
+\end{itemize}
+La tendencia es débil y oscila con El Niño y La Niña, y la serie puede tratarse como estacionaria ($d = 0$). Como la autocorrelación a 1 semana supera a la de 1 año ($0.73$ frente a $0.51$), el pronóstico ingenuo (repetir la última semana) será una línea
+base exigente.
+
+\begin{table}[H]
+\centering\small
+\begin{tabularx}{\textwidth}{@{}lLl@{}}
+\toprule
+Pregunta & Evidencia & Consecuencia para modelar \\
+\midrule
+¿Estacionalidad? & $F_S = 0.69$; ACF en el rezago 52 = 0.51 & Incluir el ciclo anual \\
+¿Tendencia? & $F_T = 0.43$; $+0.24$\grados{} por década, en ciclos & No extrapolar una recta \\
+¿Aditiva? & Amplitud de 2.0 a 3.8\grados{}, sin relación con el nivel ($r = -0.33$) & Componentes aditivos \\
+¿Estacionaria? & ADF: $p \approx 8\times10^{-11}$ (rechaza raíz unitaria); KPSS: $p \ge 0.10$ & Sin diferenciar ($d = 0$) \\
+¿Memoria? & ACF de 0.73, 0.67 y 0.64 en rezagos 1 a 3; PACF significativa en 1--3 & Términos autorregresivos \\
+\bottomrule
+\end{tabularx}
+\caption{Pistas del análisis exploratorio ($F_S$ y $F_T$: fuerza de estacionalidad y de tendencia de Hyndman).}
+\label{tab:eda}
+\end{table}
+
+\section{Metodología}
+
+\textbf{Protocolo de evaluación.} Para simular el uso real sin fuga de información se aplica una ventana expansiva: en
+cada origen el modelo se reentrena con toda la historia disponible y pronostica las siguientes 4 semanas; luego el
+origen avanza 4 semanas sin solapamiento. Se reservan dos años completos de 13 bloques cada uno: \textbf{validación}
+(21-abr-2024 a 13-abr-2025), donde se selecciona la mejor configuración de cada familia y el modelo final, y
+\textbf{prueba} (20-abr-2025 a 12-abr-2026), que solo confirma. Como en validación compiten decenas de configuraciones, el error del ganador tiende a ser
+optimista (favorece a la que tuvo más suerte ese año); un año que no interviene en ninguna decisión mide ese error
+sin sesgo y muestra si el modelo elegido es robusto fuera del periodo en que se escogió. El
+criterio de selección es el RMSE, que penaliza más los errores grandes, los más costosos ante extremos térmicos. En
+prueba se reportan además el MASE, error absoluto medio dividido por el del ingenuo a 1 paso en los datos previos a la
+prueba (menor que 1 indica mejora frente a él; al no depender de la escala, permite comparar municipios en la sección~\ref{sec:bono}), y el sesgo
+$\bar e$, con $e = \hat y - y$, que indica si el modelo sobreestima o subestima.
+
+\textbf{Modelos.} Se comparan seis familias estadísticas, de menor a mayor flexibilidad (tabla~\ref{tab:modelos}). En
+cada familia las configuraciones compiten en validación y avanza la de menor RMSE; para espacios amplios de
+hiperparámetros (el orden del ARIMA y la flexibilidad de Prophet) se emplea optimización bayesiana con Optuna (semilla
+fija). El análisis de residuales (sección~\ref{sec:residuos}) motiva luego una séptima, la regresión dinámica
+(sección~\ref{sec:dinamica}).
+
+\begin{table}[H]
+\centering\small
+\begin{tabularx}{\textwidth}{@{}lLLL@{}}
+\toprule
+Familia & Memoria de corto plazo & Ciclo anual & Configuraciones comparadas \\
+\midrule
+Líneas base & Ingenuo: repite la última semana & Ingenuo estacional: repite la semana del año anterior & Sin parámetros (referencia) \\
+Promedio móvil & Promedio de las últimas $k$ semanas & No lo captura & Ventana $k$ de 1 a 52 \\
+Suavización exponencial & Nivel que se actualiza & Estacionalidad que se actualiza & SES, Holt, Holt amortiguado, estacional, Holt-Winters y amortiguado \\
+Regresión lineal & No la captura & 11 dummies de mes & Media, tendencia lineal o cuadrática, con y sin dummies \\
+ARIMA & Términos AR y MA & Diferencia estacional (SARIMA) o dummies (ARIMAX) & AutoARIMA, SARIMA automático, ARIMA con Optuna, ARIMAX automático \\
+Prophet & No la captura & Serie de Fourier anual & Por defecto y calibrado con Optuna \\
+\midrule
+Regresión dinámica & Rezagos $y_{t-1}, \ldots, y_{t-p}$ & 11 dummies de mes & $p$ de 1 a 8 (sección~\ref{sec:dinamica}) \\
+\bottomrule
+\end{tabularx}
+\caption{Familias de modelos según cómo capturan la memoria de corto plazo y el ciclo anual identificados en el EDA.}
+\label{tab:modelos}
+\end{table}
+
+\section{Resultados fuera de muestra}
+\label{sec:resultados}
+
+La tabla~\ref{tab:ronda1} resume la mejor configuración de cada familia. Las comparaciones dentro de cada familia
+(RMSE de validación) confirman dos pistas del EDA. \textbf{El ciclo anual mejora a todas las familias que pueden
+incluirlo}: ETS baja de 0.75 (SES) a 0.64\grados{} al agregar estacionalidad; la regresión, de 1.03 (media histórica)
+a 0.65\grados{} con dummies de mes; y ARIMA, de 0.69 (el mejor sin estacionalidad) a 0.62\grados{} con SARIMA.
+\textbf{La tendencia, en cambio, no mejora a ninguna}: en ETS, Holt no supera a SES y Holt-Winters no supera al
+estacional sin tendencia (0.642 frente a 0.636\grados); en la regresión, la recta extrapola el calentamiento de
+2010--2019 y sesga el pronóstico ($+0.24$\grados); y Prophet por defecto persigue El Niño con su tendencia flexible
+(0.851\grados), mientras que calibrado con una tendencia casi rígida empata en el primer lugar de validación y es el
+mejor en prueba.
+
+\begin{table}[H]
+\centering\small
+\begin{tabular}{@{}llcccc@{}}
+\toprule
+& & Validación & \multicolumn{3}{c}{Prueba} \\
+\cmidrule(lr){3-3}\cmidrule(l){4-6}
+Familia & Mejor configuración en validación & RMSE & RMSE & MASE & Sesgo \\
+\midrule
+Prophet & Calibrado con Optuna & \textbf{0.621} & \textbf{0.577} & 0.899 & $+0.105$ \\
+ARIMA & SARIMA automático ($D = 1$) & \textbf{0.621} & 0.658 & 1.005 & $+0.054$ \\
+Suav. exponencial & ETS(A,N,A) & 0.636 & 0.581 & \textbf{0.878} & $-0.049$ \\
+Regresión lineal & 11 dummies de mes, sin tendencia & 0.646 & 0.584 & 0.899 & $+0.133$ \\
+Promedio móvil & $k = 6$ semanas & 0.757 & 0.757 & 1.166 & $-0.043$ \\
+Líneas base & Ingenuo & -- & 0.672 & 0.992 & $+0.134$ \\
+& Ingenuo estacional & -- & 0.804 & 1.273 & $+0.193$ \\
+\bottomrule
+\end{tabular}
+\caption{Mejor configuración de cada familia. RMSE y sesgo en \textdegree C; MASE menor que 1: mejora frente al
+ingenuo (sección 3).}
+\label{tab:ronda1}
+\end{table}
+
+Aunque Prophet y el SARIMA empatan en validación, el SARIMA se degrada en prueba (0.658\grados): al diferenciar
+estacionalmente ($D = 1$), proyecta desde la misma semana del año anterior y arrastra sus anomalías, igual que el
+ingenuo estacional. Como anticipó el EDA, el ingenuo (0.672\grados) supera al ingenuo estacional (0.804\grados), y el
+promedio móvil, que solo captura memoria, no lo mejora. Las rutinas automáticas sin diagnóstico también quedan atrás:
+AutoARIMA elige $d = 1$ (0.753\grados{} en validación y 0.698\grados{} en prueba, peor que el ingenuo), mientras que la
+búsqueda con Optuna elige $d = 0$, como sugería el EDA, y la supera en ambos periodos (0.687 y 0.612\grados). El MASE confirma el
+orden: solo ETS, la regresión con dummies y Prophet reducen el error del ingenuo en más de 10\,\% (MASE de 0.88 a
+0.90). El sesgo es pequeño, pero positivo en los modelos guiados por el calendario (ingenuo estacional $+0.19$\grados,
+regresión $+0.13$\grados, Prophet $+0.11$\grados), que no detectan que el año de prueba fue más fresco.
+
+\section{Análisis de residuales: ¿queda poder predictivo?}
+\label{sec:residuos}
+
+El error fuera de muestra dice \emph{cuánto} se equivoca cada modelo, pero no \emph{por qué}. Por eso se revisan los
+residuos de todos los modelos, incluidas las líneas base, no para verificar supuestos (el ingenuo no los tiene), sino
+como pista: si el residuo conserva
+estructura, queda información predecible sin usar. En los residuos a 1 paso (ajuste hasta el fin de la validación) se
+buscan los dos ingredientes del EDA: \textbf{memoria} sin capturar (ACF en el rezago 1 y Ljung-Box) y \textbf{ciclo}
+sin capturar (ANOVA del residuo por mes).
+
+\begin{table}[H]
+\centering\small
+\begin{tabular}{@{}lcccl@{}}
+\toprule
+Modelo & ACF$_1$ & Ljung-Box $p$ & Ciclo $p$ & Qué queda por predecir \\
+\midrule
+Promedio móvil ($k = 6$) & 0.33 & $<0.001$ & $<0.001$ & Memoria y ciclo \\
+Ingenuo estacional & 0.45 & $<0.001$ & 0.92 & Memoria \\
+Regresión con dummies & 0.52 & $<0.001$ & 1.00 & Memoria \\
+Prophet calibrado & 0.47 & $<0.001$ & 0.99 & Memoria \\
+Ingenuo & $-0.38$ & $<0.001$ & 0.30 & Sobrecorrige (memoria) \\
+SARIMA automático & $-0.01$ & 0.010 & 0.99 & Algo de memoria (rezagos 5--8) \\
+ETS(A,N,A) & 0.10 & 0.040 & 0.029 & Un poco de memoria y de ciclo \\
+\bottomrule
+\end{tabular}
+\caption{Residuos a 1 paso de cada modelo, ajustado hasta el fin de la validación. Ljung-Box (rezago 8), $H_0$:
+sin autocorrelación; ciclo (ANOVA por mes), $H_0$: igual media en todos los meses.}
+\label{tab:residuos}
+\end{table}
+
+Prophet y la regresión con dummies, dos de los mejores
+en prueba, capturan el ciclo pero dejan intacta la memoria: su residuo conserva una autocorrelación cercana a 0.5, es
+decir, el error de esta semana todavía predice el de la siguiente. Al promedio móvil le faltan ambos. ETS y SARIMA,
+que combinan ambos ingredientes a su manera, son los que más se acercan, lo que explica por qué ETS es el rival más
+serio. Para incorporar la memoria que queda, la regresión con dummies es la base natural,
+porque los otros candidatos no la admiten o ya la tienen: ETS no acepta regresores ni rezagos adicionales (su única
+memoria es el nivel, que ya usa); Prophet no incluye rezagos de la propia serie; y el SARIMA ya tiene términos AR, de
+modo que su límite es la diferencia estacional ($D = 1$), cuya alternativa con dummies (ARIMAX) se evalúa en la
+sección~\ref{sec:dinamica}. El residuo de la regresión con dummies, en cambio, solo conserva memoria, sin mezclarla con
+el ciclo, y su PACF indica directamente cuántos rezagos agregar.
+
+\section{Incorporación de la memoria: regresión dinámica}
+\label{sec:dinamica}
+
+Se añaden los valores pasados de la serie a la regresión con dummies, lo que da un AR($p$) con las 11 dummies de mes
+como regresores exógenos:
+\[
+  y_t = \beta_0 + \sum_{k=1}^{p} \phi_k\, y_{t-k} + \sum_{j=2}^{12} \delta_j D_{j,t} + \varepsilon_t .
+\]
+Las dummies modelan el ciclo y los rezagos, la memoria; el modelo se estima por mínimos cuadrados condicionales y
+pronostica recursivamente. Siguiendo Box-Jenkins, el orden se identifica en los residuos de la regresión con dummies: en la
+serie original el ciclo enmascara parte de la dinámica (PACF significativa en 1--3), pero sin él la PACF es
+significativa del rezago 1 al 8 (figura~\ref{fig:acf}, derecha), y los criterios de información eligen $p = 8$ (AIC) y $p = 7$ (BIC
+y HQIC). Por ello compiten $p = 1, \ldots, 8$ en validación (tabla~\ref{tab:orden}).
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.9\textwidth]{acf_pacf}
+\caption{Identificación de la memoria: ACF y PACF de la serie \texttt{tmax}, y PACF de los residuos de la regresión con
+dummies de mes (bandas de 95\,\%).}
+\label{fig:acf}
+\end{figure}
+
+\begin{table}[H]
+\centering\small
+\begin{tabular}{@{}lcccccccc@{}}
+\toprule
+$p$ & 1 & 2 & 3 & 4 & 5 & 6 & \textbf{7} & 8 \\
+\midrule
+RMSE validación & 0.616 & 0.624 & 0.612 & 0.612 & 0.602 & 0.586 & \textbf{0.579} & 0.586 \\
+RMSE prueba & 0.536 & 0.525 & 0.533 & 0.541 & 0.550 & 0.562 & 0.586 & 0.587 \\
+\bottomrule
+\end{tabular}
+\caption{Regresión dinámica AR($p$) + dummies de mes: RMSE (\textdegree C) según el orden autorregresivo $p$.}
+\label{tab:orden}
+\end{table}
+
+Con $p = 7$, la regresión dinámica alcanza un RMSE de validación de 0.579\grados: 10\,\% menos que la regresión sin
+rezagos (0.646\grados) y el mejor registro del estudio. Todos los órdenes superan a la regresión con dummies en
+validación, y del 1 al 6 también en prueba; aunque un orden menor ($p = 2$ o $3$) habría generalizado mejor, la
+selección no se cambia para no decidir con la prueba.
+
+\textbf{La misma idea en la familia ARIMA.} También se evaluó un ARIMAX con dummies de mes y errores AR(7), que usa la
+misma información bajo otra parametrización ($y_t = \mu_{\text{mes}} + u_t$). Supera al SARIMA en validación
+(0.595\grados{} frente a 0.621\grados), pero en prueba cae a 0.626\grados{} y Diebold-Mariano favorece a la regresión
+dinámica ($p < 0.001$). Con las pruebas de la tabla~\ref{tab:residuos}, ambos dejan residuos de ruido
+blanco (ACF$_1$ de $-0.03$ y $-0.01$; Ljung-Box $p = 0.69$ y $0.78$; ciclo $p = 1.00$ y $0.90$): los residuos indican qué
+información falta, y la validación decide qué forma de incorporarla pronostica mejor. AutoARIMA no llega a ninguno de
+los dos porque el KPSS sobre el entrenamiento queda en el límite ($p = 0.064$) y elige $d = 1$, y porque el AICc
+optimiza el ajuste a 1 paso, no el error a 4 semanas.
+
+\section{Selección final}
+\label{sec:seleccion}
+
+El modelo final debe cumplir dos condiciones: tener el menor RMSE de validación (la regla del protocolo) y dejar
+residuos sin estructura en la media (ni autocorrelación ni ciclo). La regresión dinámica AR(7) + dummies de mes cumple ambas. La tabla~\ref{tab:decision} la
+contrasta en prueba con los tres mejores de la sección~\ref{sec:resultados}: los cuatro quedan a menos de 0.01\grados{} de
+RMSE, y la prueba de Diebold-Mariano (pérdida cuadrática, corrección de Harvey, Leybourne y Newbold) no detecta
+diferencias significativas. Una vez capturado el ciclo anual, el techo de precisión lo impone la variabilidad
+meteorológica semanal, impredecible con datos univariados (figura~\ref{fig:prueba}).
+
+\begin{table}[H]
+\centering\small
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+Criterio & Regresión dinámica & Prophet & ETS(A,N,A) & Regresión (dummies) \\
+\midrule
+RMSE de validación (regla) & \textbf{0.579} & 0.621 & 0.636 & 0.646 \\
+RMSE de prueba & 0.586 & \textbf{0.577} & 0.581 & 0.584 \\
+MASE de prueba & \textbf{0.868} & 0.899 & 0.878 & 0.899 \\
+Sesgo en prueba & $\mathbf{-0.007}$ & $+0.105$ & $-0.049$ & $+0.133$ \\
+RMSE a 1 / a 4 semanas & 0.509 / 0.527 & 0.575 / 0.447 & \textbf{0.480} / 0.588 & 0.601 / \textbf{0.440} \\
+Bloques ganados (de 13) & 3 & 2 & \textbf{5} & 2 \\
+Diebold-Mariano frente al elegido, $p$ & -- & 0.858 & 0.783 & 0.981 \\
+Residuos (secciones 5 y 6) & Ruido blanco & Con memoria & Casi limpios & Con memoria \\
+\bottomrule
+\end{tabular}
+\caption{Comparación de finalistas en el año de prueba (errores en \textdegree C). El bloque restante (1 de 13) lo gana
+ARIMAX con errores AR(7).}
+\label{tab:decision}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.84\textwidth]{prueba}
+\caption{Año de prueba: temperatura máxima observada frente a la regresión dinámica AR(7) + dummies, ETS(A,N,A) y la
+regresión con dummies. Las líneas verticales separan los 13 bloques de 4 semanas.}
+\label{fig:prueba}
+\end{figure}
+
+\textbf{Decisión: regresión dinámica AR(7) + dummies de mes.} En prueba logra además el menor MASE y un sesgo
+prácticamente nulo. ETS(A,N,A) es una alternativa muy competitiva (lidera a 1 semana
+y gana 5 bloques), mientras que Prophet y la regresión con dummies destacan a 4 semanas, cuando el calendario pesa más
+que la memoria reciente.
+
+\textbf{Supuestos del modelo elegido.} Reajustado con las 850 semanas, sus coeficientes autorregresivos suman 0.83
+($\phi_1 = 0.31$ es el mayor): la memoria es persistente pero menor que 1, así que una anomalía se atenúa y el
+pronóstico vuelve a la climatología. Las raíces del polinomio AR quedan fuera del círculo unitario (módulo mínimo
+1.06): el modelo es estable. De los supuestos sobre los residuos (tabla~\ref{tab:supuestos}) solo se rechaza la varianza
+constante: la desviación es 24\,\% mayor que el promedio
+en enero y 17\,\% menor en octubre (figura~\ref{fig:supuestos}). Esto no sesga el pronóstico puntual, y con errores estándar
+robustos de White los coeficientes mantienen su significancia (todos salvo $\phi_4$, igual que con errores clásicos). Sí
+afecta a los intervalos, que asumen una varianza única (algo angostos en diciembre--enero y algo anchos en
+septiembre--noviembre); para abril y mayo la desviación está cerca del promedio ($-2$\,\% y $+8$\,\%), así que los
+intervalos del pronóstico actual son adecuados.
+
+\begin{table}[!htb]
+\centering\small
+\begin{tabular}{@{}llcl@{}}
+\toprule
+Supuesto & Prueba & $p$ & Decisión \\
+\midrule
+Sin autocorrelación & Ljung-Box (rezagos 1, 2, 4, 8, 13, 26 y 52) & 0.26 a 0.79 & Se cumple \\
+Media cero & $t$ de una muestra & 1.000 & Se cumple \\
+Aleatoriedad & Rachas (Wald-Wolfowitz) & 0.880 & Se cumple \\
+Normalidad & Shapiro-Wilk / Jarque-Bera & 0.109 / 0.221 & Se cumple \\
+Sin efecto ARCH & Ljung-Box sobre los residuos al cuadrado (rezago 13) & 0.368 & Se cumple \\
+Varianza constante & Breusch-Pagan (rezagos y dummies) & 0.005 & No se cumple \\
+\bottomrule
+\end{tabular}
+\caption{Supuestos sobre los residuos del modelo reajustado con las 850 semanas (``se cumple'': no se rechaza $H_0$).}
+\label{tab:supuestos}
+\end{table}
+
+\begin{figure}[!htb]
+\centering
+\includegraphics[width=0.68\textwidth]{supuestos}
+\caption{Residuos del modelo final: gráfico Q-Q frente a la normal y varianza por mes.}
+\label{fig:supuestos}
+\end{figure}
+
+\section{Pronóstico para las próximas 4 semanas}
+
+Con el modelo reajustado y diagnosticado, se proyecta una temperatura máxima estable en torno a \textbf{27.0\grados} del
+19 de abril al 10 de mayo de 2026 (tabla~\ref{tab:pronostico} y figura~\ref{fig:pronostico}), entre 0.3 y 0.5\grados{}
+por encima de la climatología mensual. Este desvío refleja la memoria de corto plazo: las últimas semanas observadas
+fueron cálidas y los rezagos trasladan esa anomalía, mientras que un modelo puramente estacional habría devuelto la media
+histórica del mes. El intervalo de 95\,\% mantiene una amplitud de $\pm1.1$\grados{} y se ensancha muy levemente con el
+horizonte.
+
+\begin{table}[H]
+\centering\small
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+Semana & Pronóstico & Intervalo de 95\,\% & Climatología del mes & Diferencia \\
+\midrule
+19-abr-2026 & 26.95 & [25.91, 27.98] & 26.51 & $+0.44$ \\
+26-abr-2026 & 27.01 & [25.92, 28.09] & 26.51 & $+0.50$ \\
+3-may-2026 & 27.00 & [25.90, 28.11] & 26.70 & $+0.30$ \\
+10-may-2026 & 26.99 & [25.87, 28.11] & 26.70 & $+0.29$ \\
+\bottomrule
+\end{tabular}
+\caption{Pronóstico de \texttt{tmax} (\textdegree C) para las próximas 4 semanas con la regresión dinámica AR(7) + dummies.}
+\label{tab:pronostico}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.75\textwidth]{pronostico}
+\caption{Últimos dos años observados de \texttt{tmax} en Andalucía y pronóstico a 4 semanas con intervalo de 95\,\%.}
+\label{fig:pronostico}
+\end{figure}
+
+\section{Agrupamiento de series con DTW}
+\label{sec:bono}
+
+\textbf{Pertinencia.} El enunciado justifica modelar cada municipio por separado debido a la marcada heterogeneidad
+espacial del país. Para someter esa premisa a prueba, se aplica agrupamiento de series sobre los municipios disponibles
+con el fin de identificar si existen unos pocos regímenes de ciclo anual en Colombia, caracterizarlos y ubicar a
+Andalucía dentro de ellos. Cada municipio se resume en su \textbf{perfil anual} (la \texttt{tmax} promedio de cada semana del año,
+calculada sin el año de prueba para evitar fuga de datos) y se normaliza ($z$-score) para comparar la \emph{forma} del
+ciclo y no su nivel (que oscila entre 10 y 33\grados). El perfil conserva la señal repetible entre años (correlación
+mediana de 0.90 entre 2010--2017 y 2018--2025) y filtra el ruido semanal no repetible (correlación de 0.04 de un año a
+otro). Para agrupar se aplica $k$-medias con distancia \textbf{DTW} (\emph{Dynamic Time Warping}, banda de Sakoe-Chiba
+de 4 semanas), capaz de alinear ciclos ligeramente desfasados.
+
+\textbf{Grupos identificados.} De 1\,032 archivos se conservan 960 municipios válidos (70 mezclan municipios homónimos
+y 2 están vacíos). Tanto el codo de inercia como el índice de silueta coinciden en $k = 3$ (silueta de 0.52, frente a
+0.36 con $k = 2$ y 0.45 con $k = 4$), conformando grupos equilibrados de 357, 333 y 270 municipios
+(figura~\ref{fig:grupos}). Sin usar coordenadas geográficas, los grupos muestran clara coherencia territorial: el grupo
+1 presenta su máximo al inicio del año y mínimo en noviembre (Montería, Valledupar); el grupo 2 alcanza su máximo en
+agosto--septiembre y mínimo en noviembre (Medellín, Neiva); y el grupo 3 marca su máximo en febrero y mínimo en julio
+(Villavicencio, Leticia: Orinoquía y Amazonía). \textbf{Andalucía pertenece con claridad al grupo 2}: su distancia DTW
+al centroide es 1.5 (frente a 7.5 y 10.7 a los otros), su silueta individual (0.67) supera la mediana del grupo (0.62)
+y sus vecinos más cercanos son municipios colindantes del Valle del Cauca (Bugalagrande, Zarzal y Riofrío).
+
+\begin{figure}[!htb]
+\centering
+\includegraphics[width=0.77\textwidth]{grupos}
+\caption{Forma del ciclo anual de cada grupo (centroides DBA de los perfiles normalizados) y ciclo promedio en
+\textdegree C junto con el de Andalucía.}
+\label{fig:grupos}
+\end{figure}
+
+\textbf{Extensión: ¿sirven los grupos para pronosticar?} Más allá de caracterizar los regímenes, se
+evaluó si estos grupos aportan valor al pronosticar los 960 municipios bajo el mismo protocolo expansivo. A diferencia de Andalucía ---donde el EDA y los residuos guiaron un modelo a la medida, AR(7) +
+dummies---, aquí se usa una especificación común y parsimoniosa, respaldada por un EDA de los 960 municipios por grupo
+con datos previos a la validación. El ciclo anual es fuerte en los tres grupos ($F_S$ mediana de 0.59 a 0.64) y se
+modela con el mes y el rezago 52; el ADF rechaza la raíz unitaria en el 99\,\% de las series, por lo que no se
+diferencia; y, sin el ciclo, la PACF es significativa en los rezagos 1 a 5 en el 82--100\,\% de los municipios y
+pierde fuerza desde el 6, por lo que, por parsimonia, se usan los rezagos 1--4 (un mes, igual al horizonte). Con esa misma
+información compiten una \textbf{regresión con rezagos} (MCO con 11 dummies de mes) y \textbf{LightGBM} (\emph{gradient
+boosting} sobre árboles, estándar para pronosticar miles de series con un solo modelo y predominante en la competencia
+M5), donde el mes entra como una sola variable porque los árboles no requieren dummies. Así, cualquier diferencia entre
+ambos se debe al algoritmo y no a las variables. Cada uno se entrenó en tres
+alcances (tabla~\ref{tab:global}): local, por grupo DTW y global único. La referencia es el ETS(A,N,A)
+local, el mejor modelo sin rezagos explícitos: captura el ciclo anual y resume la memoria en un solo nivel exponencial,
+de modo que la mejora frente a él mide cuánto aportan los rezagos individuales.
+
+\begin{table}[!htb]
+\centering\small
+\begin{tabular}{@{}lcccccc@{}}
+\toprule
+& \multicolumn{2}{c}{Un modelo por municipio} & \multicolumn{2}{c}{Un modelo por grupo DTW} &
+\multicolumn{2}{c}{Un modelo para todos} \\
+& \multicolumn{2}{c}{(960 modelos)} & \multicolumn{2}{c}{(3 modelos)} & \multicolumn{2}{c}{(1 modelo)} \\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}\cmidrule(l){6-7}
+& MASE & Gana al ETS & MASE & Gana al ETS & MASE & Gana al ETS \\
+\midrule
+Regresión con rezagos & \textbf{0.845} & 92\,\% & 0.864 & 79\,\% & 0.897 & 68\,\% \\
+LightGBM & 0.886 & 73\,\% & \textbf{0.851} & 79\,\% & 0.879 & 66\,\% \\
+ETS(A,N,A), referencia & 0.948 & -- & -- & -- & -- & -- \\
+\bottomrule
+\end{tabular}
+\caption{Experimento en 960 municipios, año de prueba. MASE: media en los 960 municipios (menor es mejor). Gana al
+ETS: porcentaje de municipios en que el modelo tiene menor MASE que el ETS(A,N,A) local.}
+\label{tab:global}
+\end{table}
+
+\textbf{Resultado.} Dos estrategias empatan en la práctica (tabla~\ref{tab:global} y
+figura~\ref{fig:backtesting_global}): la \textbf{regresión con rezagos local} (MASE 0.845, supera al ETS en el 92\,\% de
+los municipios) y \textbf{LightGBM por grupo DTW} (MASE 0.851 y menor RMSE medio: 0.575\grados{} frente a 0.588\grados).
+En la figura~\ref{fig:backtesting_global}, compartir datos ayuda a LightGBM pero perjudica a la regresión con rezagos; por
+municipio, LightGBM DTW destaca en el grupo 1 y la regresión con rezagos local en los grupos 2 y 3.
+De aquí se desprenden tres hallazgos:
+\begin{enumerate}
+\item \textbf{Lo que mejora el pronóstico son las variables, no el algoritmo:} al incorporar rezagos explícitos junto al
+ciclo, ambos algoritmos superan al ETS local en la mayoría de los municipios; y con la misma información, la regresión
+con rezagos local (0.845) supera a LightGBM local (0.886).
+\item \textbf{El enunciado tiene razón a medias:} modelar cada municipio por separado da el menor MASE (regresión local,
+0.845), pero 3 modelos LightGBM por grupo DTW quedan a 0.006 (diferencia detectable en la prueba pareada, pero sin
+relevancia práctica) y son mucho más fáciles de mantener y reentrenar que 960. Un solo modelo para todos, en cambio, es
+peor que agrupar con ambos algoritmos, sobre todo en los grupos 2 y 3 (en LightGBM el mayor deterioro recae en el grupo 3,
+de ciclo opuesto).
+\needspace{4\baselineskip}\item \textbf{La ganancia viene de agrupar por forma del ciclo, no de dividir los datos:} con LightGBM, diez particiones
+al azar de iguales tamaños (0.879 a 0.882) y una por piso térmico (0.880) rinden igual que el modelo único (0.879); solo
+DTW mejora (0.851), porque dentro de cada grupo el ciclo anual es coherente y el modelo lo aprovecha más (su importancia
+sube de 9.5\,\% a 12--15\,\%).
+\end{enumerate}
+
+\begin{figure}[!htb]
+\centering
+\includegraphics[width=0.92\textwidth]{backtesting_global}
+\caption{Backtesting del experimento en 960 municipios (año de prueba): interacción algoritmo $\times$ alcance en el
+MASE medio (izquierda) y comparación municipio por municipio entre las dos estrategias ganadoras según grupo DTW
+(derecha).}
+\label{fig:backtesting_global}
+\end{figure}
+
+\section{Conclusiones y limitaciones}
+
+\begin{enumerate}
+\item La temperatura máxima de Andalucía se explica por dos componentes: un \textbf{ciclo anual aditivo} y una
+\textbf{memoria de corto plazo}, sin tendencia lineal aprovechable. Ese diagnóstico guió toda la modelación.
+\item El modelo seleccionado es la \textbf{regresión dinámica AR(7) + dummies de mes}, que integra explícitamente
+memoria y ciclo: obtiene el menor RMSE de validación (0.579\grados), un RMSE de prueba de 0.586\grados{} (13\,\% menos
+que el ingenuo), el menor MASE, sesgo casi nulo y residuos consistentes con ruido blanco.
+\item Para las próximas 4 semanas (19 de abril al 10 de mayo de 2026) se proyectan \textbf{27.0\grados} (intervalo de
+95\,\%: 25.9 a 28.1\grados), entre 0.3 y 0.5\grados{} sobre la climatología. Un error típico de $\sim$0.6\grados{} a
+4 semanas resulta útil para planificación agrícola y alertas tempranas de estrés térmico.
+\item \textbf{El diagnóstico supera a la selección automática:} el EDA (fijar $d = 0$, descartar la tendencia) y el
+análisis de residuales (incorporar la memoria) superaron a AutoARIMA, al SARIMA automático y a Prophet por defecto.
+\item Al agrupar los 960 municipios, la heterogeneidad climática del país se organiza en tres patrones de ciclo anual
+(Andalucía pertenece al grupo 2); en la extensión de pronóstico, 3 modelos por grupo DTW igualan a 960 modelos locales,
+y lo que mejora el pronóstico son las variables (memoria y ciclo), no el algoritmo.
+\end{enumerate}
+
+\textbf{Limitaciones.} Con 52 semanas de prueba, la prueba de Diebold-Mariano tiene baja potencia (el modelo elegido no
+se separa estadísticamente del ingenuo, $p = 0.43$). El orden AR(7) se ajusta ligeramente al año de validación ($p = 2$ o 3
+generalizó mejor en prueba). En la extensión a 960 municipios la especificación es común: el EDA agregado la respalda, pero
+el orden no se eligió por municipio y en el grupo 1 el KPSS rechaza la estacionariedad en el 64\,\% de las series
+(cambios de nivel); elegir el orden por serie queda como trabajo futuro. La varianza residual es estacional, por lo que los intervalos basados en una
+varianza global resultan algo angostos en diciembre--enero. El Niño y La Niña no se anticipan con un modelo univariado, y \texttt{tmin} y \texttt{hrelativa} no se usaron.
+
+\smallskip
+\noindent{\footnotesize\textbf{Reproducibilidad.} \texttt{parcial\_andalucia.ipynb}, \texttt{bono\_clustering.ipynb}, \texttt{experimento\_global.ipynb} e \texttt{informe/figuras.py}.\par}
+
+\end{document}
